@@ -1,0 +1,16 @@
+- name: Change Windows hostname
+  hosts: windows
+  gather_facts: yes
+
+  tasks:
+    - name: Change hostname
+      ansible.windows.win_hostname:
+        name: deepak-pc
+      register: hostname_result
+
+    - name: Force reboot if hostname changed
+      ansible.windows.win_reboot:
+        reboot_timeout: 60
+        msg: "Rebooting system to apply hostname change"
+        force: yes
+      when: hostname_result.reboot_required

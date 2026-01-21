@@ -1,0 +1,30 @@
+- name: Install TeamViewer on Ubuntu
+  hosts: ubuntu
+  become: yes
+  gather_facts: false
+
+  tasks:
+    - name: Install dependencies
+      apt:
+        name:
+          - libminizip1
+          - libxcb-xinerama0
+        state: present
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Download TeamViewer deb
+      get_url:
+        url: https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
+        dest: /tmp/teamviewer_amd64.deb
+        mode: '0644'
+
+    - name: Install TeamViewer deb
+      apt:
+        deb: /tmp/teamviewer_amd64.deb
+
+    - name: Enable and start TeamViewer
+      systemd:
+        name: teamviewerd
+        enabled: yes
+        state: started

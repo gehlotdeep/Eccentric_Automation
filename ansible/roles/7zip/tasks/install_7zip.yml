@@ -1,0 +1,31 @@
+- name: Install 7-Zip on Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Create temp directory
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Download 7-Zip installer (64-bit)
+      ansible.windows.win_get_url:
+        url: https://www.7-zip.org/a/7z2301-x64.msi
+        dest: C:\Temp\7zip-x64.msi
+
+    - name: Install 7-Zip silently
+      ansible.windows.win_package:
+        path: C:\Temp\7zip-x64.msi
+        arguments: /quiet /norestart
+        state: present
+
+    # 🔍 VERIFY INSTALLATION
+    - name: Check 7-Zip executable
+      ansible.windows.win_command: '"C:\Program Files\7-Zip\7z.exe"'
+      register: zip_check
+      changed_when: false
+      failed_when: zip_check.rc != 0
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "✅ 7-Zip installed successfully"

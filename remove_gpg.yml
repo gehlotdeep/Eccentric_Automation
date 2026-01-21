@@ -1,0 +1,49 @@
+---
+- name: Completely remove TeamViewer (package, repo, GPG keys)
+  hosts: ubuntu
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Stop TeamViewer service if running
+      service:
+        name: teamviewerd
+        state: stopped
+      ignore_errors: true
+
+    - name: Remove TeamViewer package
+      apt:
+        name: teamviewer
+        state: absent
+        purge: true
+        autoremove: true
+
+    - name: Remove TeamViewer repo files
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/apt/sources.list.d/teamviewer.list
+        - /etc/apt/sources.list.d/teamviewer.sources
+
+    - name: Remove TeamViewer GPG keys (all known locations)
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /usr/share/keyrings/teamviewer.gpg
+        - /usr/share/keyrings/teamviewer-keyring.gpg
+        - /etc/apt/trusted.gpg.d/teamviewer.gpg
+
+    - name: Remove any leftover TeamViewer directories
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /opt/teamviewer
+        - /etc/teamviewer
+        - /var/log/teamviewer
+
+    - name: Update apt cache (should be clean now)
+      apt:
+        update_cache: yes

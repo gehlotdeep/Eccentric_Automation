@@ -1,0 +1,30 @@
+- name: Create temp directory
+  ansible.windows.win_file:
+    path: C:\Temp
+    state: directory
+
+- name: Download Blender 3.2 MSI
+  ansible.windows.win_get_url:
+    url: https://download.blender.org/release/Blender3.2/blender-3.2.2-windows-x64.msi
+    dest: C:\Temp\blender-3.2.2-windows-x64.msi
+
+- name: Install Blender 3.2 silently
+  ansible.windows.win_package:
+    path: C:\Temp\blender-3.2.2-windows-x64.msi
+    arguments: /quiet /norestart
+    state: present
+
+# 🔍 VERIFY USING COMMAND
+- name: Check Blender version
+  ansible.windows.win_command: blender --version
+  register: blender_version
+  changed_when: false
+  failed_when: "'3.2' not in blender_version.stdout"
+
+- name: Show Blender version
+  ansible.builtin.debug:
+    msg: "{{ blender_version.stdout }}"
+
+- name: Success message
+  ansible.builtin.debug:
+    msg: "✅ Blender 3.2 installed successfully"

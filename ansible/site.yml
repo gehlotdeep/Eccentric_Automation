@@ -1,0 +1,9 @@
+- name: Department wise software installation
+  hosts: three_d
+  gather_facts: false
+
+  roles:
+    - { role: blender, tags: blender }
+    - { role: teamviewer, tags: teamviewer }
+    - { role: 7zip, tags: 7zip }
+    - { role: chrome, tags: chrome}

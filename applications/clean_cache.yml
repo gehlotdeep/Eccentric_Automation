@@ -1,0 +1,33 @@
+---
+- name: Windows Cache Cleanup
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+
+    - name: Remove Windows Temp files
+      ansible.windows.win_shell: |
+        Remove-Item -Path C:\Windows\Temp\* -Recurse -Force -ErrorAction SilentlyContinue
+      failed_when: false
+
+    - name: Remove all users TEMP files
+      ansible.windows.win_shell: |
+        Get-ChildItem 'C:\Users\*\AppData\Local\Temp' -Recurse -Force -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+      failed_when: false
+
+    - name: Remove Prefetch files
+      ansible.windows.win_shell: |
+        Remove-Item -Path C:\Windows\Prefetch\* -Force -ErrorAction SilentlyContinue
+      failed_when: false
+
+    - name: Configure Disk Cleanup
+      ansible.windows.win_shell: |
+        reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\Temporary Files" /v StateFlags0001 /t REG_DWORD /d 2 /f
+        reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches\Recycle Bin" /v StateFlags0001 /t REG_DWORD /d 2 /f
+      failed_when: false
+
+    - name: Run Disk Cleanup
+      ansible.windows.win_shell: |
+        cleanmgr /sagerun:1
+      failed_when: false

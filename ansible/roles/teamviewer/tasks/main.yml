@@ -1,0 +1,3 @@
+- name: Call Blender 3.2 installer
+  import_tasks: install_teamviewer.yml
+  tags: blender

@@ -1,0 +1,11 @@
+- name: Change local Administrator password
+  hosts: windows
+  gather_facts: no
+  any_errors_fatal: false 
+
+  tasks:
+    - name: Change Administrator password
+      win_user:
+        name: Admin
+        password: OnePiece#Zoro@005
+        update_password: always

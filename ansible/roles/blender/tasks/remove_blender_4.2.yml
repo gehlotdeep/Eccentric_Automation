@@ -1,0 +1,45 @@
+- name: Completely remove Blender 4.2 from Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    # 🗑 Uninstall Blender 4.2 using MSI
+    - name: Uninstall Blender 4.2
+      ansible.windows.win_package:
+        name: Blender 4.2
+        state: absent
+      ignore_errors: yes
+
+    # 🧹 Remove leftover program files
+    - name: Remove Blender program files
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "C:\\Program Files\\Blender Foundation\\Blender 4.2"
+        - "C:\\Program Files (x86)\\Blender Foundation\\Blender 4.2"
+
+    # 🧹 Remove user config/cache (optional but clean)
+    - name: Remove Blender user data
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "C:\\Users\\{{ ansible_user }}\\AppData\\Roaming\\Blender Foundation\\Blender\\4.2"
+        - "C:\\Users\\{{ ansible_user }}\\AppData\\Local\\Blender Foundation\\Blender\\4.2"
+      ignore_errors: yes
+
+    # 🔍 VERIFY REMOVAL
+    - name: Verify Blender exe removed
+      ansible.windows.win_stat:
+        path: "C:\\Program Files\\Blender Foundation\\Blender 4.2\\blender.exe"
+      register: blender_check
+
+    - name: Fail if Blender still exists
+      ansible.builtin.fail:
+        msg: "❌ Blender 4.2 removal FAILED"
+      when: blender_check.stat.exists
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "✅ Blender 4.2 completely removed from system"

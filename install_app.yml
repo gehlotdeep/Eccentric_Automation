@@ -1,0 +1,15 @@
+---
+- name: Install application on Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Ensure Temp directory exists
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Copy installer to Windows machine
+      ansible.windows.win_copy:
+        src: /home/deepak-pc/'one3d-editor-0.0.723 Setup.exe'
+        dest: C:\Temp\'one3d-editor-0.0.723 Setup.exe'

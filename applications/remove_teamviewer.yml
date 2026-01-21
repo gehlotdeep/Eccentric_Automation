@@ -1,0 +1,53 @@
+- name: Completely remove TeamViewer from Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    # 🛑 Stop TeamViewer service
+    - name: Stop TeamViewer service
+      ansible.windows.win_service:
+        name: TeamViewer
+        state: stopped
+      ignore_errors: yes
+
+    # 🗑 Uninstall TeamViewer (EXE/MSI safe)
+    - name: Uninstall TeamViewer
+      ansible.windows.win_package:
+        name: TeamViewer
+        state: absent
+      ignore_errors: yes
+
+    # 🧹 Remove leftover folders
+    - name: Remove TeamViewer directories
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "C:\\Program Files\\TeamViewer"
+        - "C:\\Program Files (x86)\\TeamViewer"
+        - "C:\\ProgramData\\TeamViewer"
+
+    # 🧹 Remove registry leftovers
+    - name: Remove TeamViewer registry keys
+      ansible.windows.win_regedit:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "HKLM:\\SOFTWARE\\TeamViewer"
+        - "HKLM:\\SOFTWARE\\WOW6432Node\\TeamViewer"
+      ignore_errors: yes
+
+    # 🔍 VERIFY REMOVAL (SERVICE CHECK)
+    - name: Check TeamViewer service exists
+      ansible.windows.win_service_info:
+        name: TeamViewer
+      register: tv_service
+
+    - name: Fail if TeamViewer still exists
+      ansible.builtin.fail:
+        msg: "❌ TeamViewer removal FAILED"
+      when: tv_service.exists
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "✅ TeamViewer completely removed from system"

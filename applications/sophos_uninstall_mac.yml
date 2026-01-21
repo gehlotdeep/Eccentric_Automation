@@ -1,0 +1,18 @@
+---
+- name: Uninstall Sophos Endpoint on macOS (no python needed)
+  hosts: mac
+  gather_facts: no
+  become: yes
+  become_method: sudo
+
+  tasks:
+
+    - name: Uninstall Sophos if present
+      raw: |
+        if [ -x "/Applications/Sophos/Remove Sophos Endpoint.app/Contents/MacOS/Remove Sophos Endpoint" ]; then
+          echo "Sophos found, uninstalling..."
+          "/Applications/Sophos/Remove Sophos Endpoint.app/Contents/MacOS/Remove Sophos Endpoint" --quiet
+          echo "Sophos removed"
+        else
+          echo "Sophos not installed"
+        fi

@@ -1,0 +1,11 @@
+---
+- name: Get hostname from IP
+  hosts: windows
+  gather_facts: no
+  tasks:
+    - name: Get hostname
+      ansible.windows.win_command: hostname
+      register: host
+
+    - debug:
+        msg: "Hostname is {{ host.stdout }}"

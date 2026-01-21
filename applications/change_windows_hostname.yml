@@ -1,0 +1,19 @@
+---
+- name: Change Windows hostname
+  hosts: windows
+  gather_facts: no
+
+  vars:
+    new_hostname: "Lap-Bhagyesh-HR"
+
+  tasks:
+
+    - name: Change hostname
+      ansible.windows.win_hostname:
+        name: "{{ new_hostname }}"
+      register: hostname_result
+
+    - name: Reboot if hostname changed
+      ansible.windows.win_reboot:
+        reboot_timeout: 60
+      when: hostname_result.reboot_required

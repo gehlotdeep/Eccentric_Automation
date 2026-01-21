@@ -1,0 +1,35 @@
+- name: Set Blender version
+  ansible.builtin.set_fact:
+    blender_version: "4.5.0"
+    blender_msi: "blender-4.5.0-windows-x64.msi"
+
+- name: Create temp directory
+  ansible.windows.win_file:
+    path: C:\Temp
+    state: directory
+
+- name: Download Blender {{ blender_version }}
+  ansible.windows.win_get_url:
+    url: "https://download.blender.org/release/Blender4.5/{{ blender_msi }}"
+    dest: "C:\\Temp\\{{ blender_msi }}"
+
+- name: Install Blender {{ blender_version }} silently
+  ansible.windows.win_package:
+    path: "C:\\Temp\\{{ blender_msi }}"
+    arguments: /quiet /norestart
+    state: present
+
+# 🔍 VERIFY INSTALLATION
+- name: Check Blender version
+  ansible.windows.win_command: blender --version
+  register: blender_version_check
+  changed_when: false
+  failed_when: "'4.5' not in blender_version_check.stdout"
+
+- name: Show Blender version
+  ansible.builtin.debug:
+    msg: "{{ blender_version_check.stdout }}"
+
+- name: Success message
+  ansible.builtin.debug:
+    msg: "✅ Blender {{ blender_version }} installed successfully"

@@ -1,0 +1,52 @@
+- name: Completely remove Blender 3.2 from Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    # 🗑 Uninstall Blender 3.2 (MSI based)
+    - name: Uninstall Blender 3.2
+      ansible.windows.win_package:
+        name: Blender 3.2
+        state: absent
+      ignore_errors: yes
+
+    # 🧹 Remove program files
+    - name: Remove Blender 3.2 program directory
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "C:\\Program Files\\Blender Foundation\\Blender 3.2"
+        - "C:\\Program Files (x86)\\Blender Foundation\\Blender 3.2"
+
+    # 🧹 Remove user config & cache (complete cleanup)
+    - name: Remove Blender 3.2 user data
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "C:\\Users\\{{ ansible_user }}\\AppData\\Roaming\\Blender Foundation\\Blender\\3.2"
+        - "C:\\Users\\{{ ansible_user }}\\AppData\\Local\\Blender Foundation\\Blender\\3.2"
+      ignore_errors: yes
+
+    # 🧹 Remove desktop shortcut (if exists)
+    - name: Remove Blender desktop shortcut
+      ansible.windows.win_file:
+        path: "C:\\Users\\Public\\Desktop\\Blender 3.2.lnk"
+        state: absent
+      ignore_errors: yes
+
+    # 🔍 VERIFY REMOVAL
+    - name: Verify Blender 3.2 exe removed
+      ansible.windows.win_stat:
+        path: "C:\\Program Files\\Blender Foundation\\Blender 3.2\\blender.exe"
+      register: blender_check
+
+    - name: Fail if Blender 3.2 still exists
+      ansible.builtin.fail:
+        msg: "❌ Blender 3.2 removal FAILED"
+      when: blender_check.stat.exists
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "✅ Blender 3.2 completely removed from system"

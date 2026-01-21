@@ -1,0 +1,35 @@
+- name: Install Blender 4.5 on Windows
+  hosts: windows
+  gather_facts: no
+
+  tasks:
+    - name: Create temp directory
+      ansible.windows.win_file:
+        path: C:\Temp
+        state: directory
+
+    - name: Download Blender 4.5 MSI
+      ansible.windows.win_get_url:
+        url: https://download.blender.org/release/Blender4.5/blender-4.5.0-windows-x64.msi
+        dest: C:\Temp\blender-4.5.0-windows-x64.msi
+
+    - name: Install Blender 4.5 silently
+      ansible.windows.win_package:
+        path: C:\Temp\blender-4.5.0-windows-x64.msi
+        arguments: /quiet /norestart
+        state: present
+
+    # 🔍 VERIFY INSTALLATION
+    - name: Check Blender executable
+      ansible.windows.win_stat:
+        path: C:\Program Files\Blender Foundation\Blender 4.5\blender.exe
+      register: blender_check
+
+    - name: Fail if Blender not installed
+      ansible.builtin.fail:
+        msg: "❌ Blender 4.5 installation FAILED"
+      when: not blender_check.stat.exists
+
+    - name: Success message
+      ansible.builtin.debug:
+        msg: "✅ Blender 4.5 installed successfully"

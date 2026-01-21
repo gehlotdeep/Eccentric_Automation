@@ -1,0 +1,35 @@
+- name: Create temp directory
+  ansible.windows.win_file:
+    path: C:\Temp
+    state: directory
+
+- name: Download TeamViewer installer
+  ansible.windows.win_get_url:
+    url: https://download.teamviewer.com/download/TeamViewer_Setup.exe
+    dest: C:\Temp\TeamViewer_Setup.exe
+
+- name: Install TeamViewer silently
+  ansible.windows.win_package:
+    path: C:\Temp\TeamViewer_Setup.exe
+    arguments: /S
+    state: present
+
+- name: Check TeamViewer service
+  ansible.windows.win_service_info:
+    name: TeamViewer
+  register: tv_service
+
+- name: Fail if TeamViewer not installed
+  ansible.builtin.fail:
+    msg: "❌ TeamViewer installation FAILED"
+  when: not tv_service.exists
+
+- name: Ensure TeamViewer service is running
+  ansible.windows.win_service:
+    name: TeamViewer
+    start_mode: auto
+    state: started
+
+- name: Success message
+  ansible.builtin.debug:
+    msg: "✅ TeamViewer installed and running successfully"

@@ -1,0 +1,19 @@
+---
+- name: Wake up MACs / PCs
+  hosts: localhost
+  gather_facts: no
+
+  vars:
+    target_macs:
+      - { name: "lap-vinit-it", mac: "50-EB-F6-93-92-B8" }
+
+  tasks:
+    - name: Send Wake-on-LAN packet
+      community.general.wakeonlan:
+        mac: "{{ item.mac }}"
+      loop: "{{ target_macs }}"
+      register: wake_results
+
+    - name: Show results
+      debug:
+        var: wake_results
