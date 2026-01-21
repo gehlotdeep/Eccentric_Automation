@@ -1,0 +1,54 @@
+- name: Install Sophos from ZIP on macOS
+  hosts: mac
+  become: yes
+  vars:
+    zip_name: SophosInstall.zip
+    remote_zip: /tmp/SophosInstall.zip
+    extract_dir: /tmp/SophosInstall
+
+  tasks:
+
+    - name: Copy Sophos zip to Mac
+      copy:
+        src: "{{ zip_name }}"
+        dest: "{{ remote_zip }}"
+        mode: '0644'
+
+    - name: Create extraction directory
+      file:
+        path: "{{ extract_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Unzip Sophos installer
+      unarchive:
+        src: "{{ remote_zip }}"
+        dest: "{{ extract_dir }}"
+        remote_src: yes
+
+    - name: Install Sophos app to Applications
+      copy:
+        src: "{{ extract_dir }}/Sophos Installer.app"
+        dest: "/Applications/Sophos Installer.app"
+        remote_src: yes
+        force: no
+
+    - name: Verify Sophos app installed
+      stat:
+        path: "/Applications/Sophos Installer.app"
+      register: sophos_app
+
+    - name: Show install status
+      debug:
+        msg: "Sophos Installer successfully installed ✅"
+      when: sophos_app.stat.exists
+
+    - name: Cleanup extracted files
+      file:
+        path: "{{ extract_dir }}"
+        state: absent
+
+    - name: Cleanup zip file
+      file:
+        path: "{{ remote_zip }}"
+        state: absent
